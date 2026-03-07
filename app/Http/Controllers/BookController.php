@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Request;
 use App\Models\Book;
 use App\Models\Category;
-use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
@@ -26,43 +26,55 @@ class BookController extends Controller
             'category_id' => 'required',
             'judul' => 'required',
             'penulis' => 'required',
-            'tahun_terbit' => 'required|numeric',
-            'stok' => 'required|numeric',
+            'tahun_terbit' => 'required',
+            'stok' => 'required'
         ]);
 
-        Book::create($request->all());
+        Book::create([
+            'category_id' => $request->category_id,
+            'judul' => $request->judul,
+            'penulis' => $request->penulis,
+            'tahun_terbit' => $request->tahun_terbit,
+            'stok' => $request->stok
+        ]);
 
-        return redirect()->route('books.index')
-            ->with('success', 'Data book berhasil ditambahkan');
+        return redirect()->route('books.index')->with('success', 'Book berhasil ditambahkan');
     }
 
-    public function edit(Book $book)
+    public function edit($id)
     {
+        $book = Book::findOrFail($id);
         $categories = Category::all();
+
         return view('books.edit', compact('book', 'categories'));
     }
 
-    public function update(Request $request, Book $book)
+    public function update(Request $request, $id)
     {
         $request->validate([
             'category_id' => 'required',
             'judul' => 'required',
             'penulis' => 'required',
-            'tahun_terbit' => 'required|numeric',
-            'stok' => 'required|numeric',
+            'tahun_terbit' => 'required',
+            'stok' => 'required'
         ]);
 
-        $book->update($request->all());
+        $book = Book::findOrFail($id);
 
-        return redirect()->route('books.index')
-            ->with('success', 'Data book berhasil diupdate');
+        $book->update([
+            'category_id' => $request->category_id,
+            'judul' => $request->judul,
+            'penulis' => $request->penulis,
+            'tahun_terbit' => $request->tahun_terbit,
+            'stok' => $request->stok
+        ]);
+
+        return redirect()->route('books.index')->with('success', 'Book berhasil diupdate');
     }
 
-    public function destroy(Book $book)
+    public function destroy($id)
     {
-        $book->delete();
-
-        return redirect()->route('books.index')
-            ->with('success', 'Data book berhasil dihapus');
+        Book::destroy($id);
+        return redirect()->route('books.index')->with('success', 'Book berhasil dihapus');
     }
 }
