@@ -3,78 +3,38 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Book;
-use App\Models\Category;
 
 class BookController extends Controller
 {
     public function index()
     {
-        $books = Book::with('category')->get();
+        $books = [
+            (object)[
+                'judul' => 'Aku dan Kamu',
+                'penulis' => 'Pingkiee Yunita',
+                'tahun_terbit' => 2001,
+                'image' => 'istockphoto-1124543177-1024x1024.jpg'
+            ],
+            (object)[
+                'judul' => 'Aku yang Salah',
+                'penulis' => 'Pincky',
+                'tahun_terbit' => 1999,
+                'image' => 'istockphoto-2000662423-1024x1024.jpg'
+            ],
+            (object)[
+                'judul' => 'Apa Artinya Aku Dimatamu',
+                'penulis' => 'Pinkkk',
+                'tahun_terbit' => 1997,
+                'image' => 'istockphoto-2241999534-1024x1024.jpg'
+            ],
+            (object)[
+                'judul' => 'Sains Modern',
+                'penulis' => 'Pingkiee Yunita',
+                'tahun_terbit' => 2000,
+                'image' => 'jared-craig-HH4WBGNylc-unsplash.jpg'
+            ],
+        ];
+
         return view('books.index', compact('books'));
-    }
-
-    public function create()
-    {
-        $categories = Category::all();
-        return view('books.create', compact('categories'));
-    }
-
-    public function store(Request $request)
-    {
-        $request->validate([
-            'category_id' => 'required',
-            'judul' => 'required',
-            'penulis' => 'required',
-            'tahun_terbit' => 'required',
-            'stok' => 'required'
-        ]);
-
-        Book::create([
-            'category_id' => $request->category_id,
-            'judul' => $request->judul,
-            'penulis' => $request->penulis,
-            'tahun_terbit' => $request->tahun_terbit,
-            'stok' => $request->stok
-        ]);
-
-        return redirect()->route('books.index')->with('success', 'Book berhasil ditambahkan');
-    }
-
-    public function edit($id)
-    {
-        $book = Book::findOrFail($id);
-        $categories = Category::all();
-
-        return view('books.edit', compact('book', 'categories'));
-    }
-
-    public function update(Request $request, $id)
-    {
-        $request->validate([
-            'category_id' => 'required',
-            'judul' => 'required',
-            'penulis' => 'required',
-            'tahun_terbit' => 'required',
-            'stok' => 'required'
-        ]);
-
-        $book = Book::findOrFail($id);
-
-        $book->update([
-            'category_id' => $request->category_id,
-            'judul' => $request->judul,
-            'penulis' => $request->penulis,
-            'tahun_terbit' => $request->tahun_terbit,
-            'stok' => $request->stok
-        ]);
-
-        return redirect()->route('books.index')->with('success', 'Book berhasil diupdate');
-    }
-
-    public function destroy($id)
-    {
-        Book::destroy($id);
-        return redirect()->route('books.index')->with('success', 'Book berhasil dihapus');
     }
 }

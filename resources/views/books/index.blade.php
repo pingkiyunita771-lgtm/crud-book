@@ -2,122 +2,118 @@
 
 @section('content')
 
-<div class="container">
+<style>
 
-<h3 class="mb-4">Data Book</h3>
+.header{
+    background-image: url("{{ asset('images/istockphoto-1124543177-1024x1024.jpg') }}");
+    background-size: cover;
+    background-position: center;
+    color:white;
+    text-align:center;
+    padding:80px;
+    border-radius:15px;
+}
 
-<div class="row mb-4">
+.title{
+    text-align:center;
+    margin-top:30px;
+    font-weight:bold;
+}
 
-<!-- TOTAL BUKU -->
-<div class="col-md-3">
-<div class="card p-3 bg-dark text-white">
-<h6>Total Semua Buku</h6>
-<h3>{{ $books->count() }}</h3>
+.book-container{
+    display:flex;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:20px;
+    margin-top:40px;
+}
+
+.book-card{
+    width:260px;
+    background:white;
+    border-radius:15px;
+    box-shadow:0 4px 15px rgba(0,0,0,0.15);
+    overflow:hidden;
+}
+
+.book-card img{
+    width:100%;
+    height:180px;
+    object-fit:cover;
+}
+
+.card-body{
+    padding:15px;
+}
+
+.year-badge{
+    background:#2d8cf0;
+    color:white;
+    padding:4px 10px;
+    border-radius:20px;
+    font-size:12px;
+}
+
+.detail-btn{
+    display:inline-block;
+    margin-top:10px;
+    padding:6px 12px;
+    background:#2d8cf0;
+    color:white;
+    border-radius:20px;
+    font-size:12px;
+    text-decoration:none;
+}
+
+</style>
+
+
+<div class="header">
+    <h1>Library System</h1>
+    <p>Manage your books easily</p>
 </div>
+
+<h2 class="title">Books Collection</h2>
+
+<div class="book-container">
+
+@foreach($books as $book)
+
+<div class="book-card">
+
+    {{-- 🔥 FIX GAMBAR PALING AMAN --}}
+    @php
+        $img = 'istockphoto-1124543177-1024x1024.jpg'; // default
+
+        if(!empty($book->image) && file_exists(public_path('images/'.$book->image))){
+            $img = $book->image;
+        }
+    @endphp
+
+    <img src="{{ asset('images/'.$img) }}">
+
+    <div class="card-body">
+
+        <h3>{{ $book->judul }}</h3>
+
+        <p><b>Author:</b> {{ $book->penulis }}</p>
+
+        <p>
+            <b>Year:</b>
+            <span class="year-badge">{{ $book->tahun_terbit }}</span>
+        </p>
+
+        <p style="font-size:13px; color:#555;">
+            {{ $book->description ?? 'Tidak ada deskripsi' }}
+        </p>
+
+        <a href="#" class="detail-btn">Detail</a>
+
+    </div>
+
 </div>
-
-<!-- FIKSI -->
-<div class="col-md-3">
-<div class="card p-3 bg-primary text-white">
-<h6>Fiksi</h6>
-<h3>
-{{ $books->filter(fn($b) => $b->category && $b->category->nama_kategori == 'Fiksi')->count() }}
-</h3>
-</div>
-</div>
-
-<!-- NON FIKSI -->
-<div class="col-md-3">
-<div class="card p-3 bg-success text-white">
-<h6>Non-Fiksi</h6>
-<h3>
-{{ $books->filter(fn($b) => $b->category && $b->category->nama_kategori == 'Non-Fiksi')->count() }}
-</h3>
-</div>
-</div>
-
-<!-- SAINS -->
-<div class="col-md-3">
-<div class="card p-3 bg-info text-white">
-<h6>Sains</h6>
-<h3>
-{{ $books->filter(fn($b) => $b->category && $b->category->nama_kategori == 'Sains')->count() }}
-</h3>
-</div>
-</div>
-
-</div>
-
-<div class="d-flex justify-content-between mb-3">
-
-<a href="{{ route('books.create') }}" class="btn btn-primary">
-+ Tambah
-</a>
-
-</div>
-
-<table class="table table-bordered table-striped">
-
-<thead class="table-dark">
-<tr>
-<th>No</th>
-<th>Judul</th>
-<th>Kategori</th>
-<th>Penulis</th>
-<th>Tahun</th>
-<th>Stok</th>
-<th>Aksi</th>
-</tr>
-</thead>
-
-<tbody>
-
-@foreach ($books as $book)
-
-<tr>
-
-<td>{{ $loop->iteration }}</td>
-
-<td>{{ $book->judul }}</td>
-
-<td>{{ $book->category->nama_kategori ?? '-' }}</td>
-
-<td>{{ $book->penulis }}</td>
-
-<td>{{ $book->tahun_terbit }}</td>
-
-<td>
-<span class="badge bg-primary">
-{{ $book->stok }}
-</span>
-</td>
-
-<td>
-
-<a href="{{ route('books.edit', $book->id) }}" class="btn btn-warning btn-sm">
-Edit
-</a>
-
-<form action="{{ route('books.destroy', $book->id) }}" method="POST" class="d-inline">
-
-@csrf
-@method('DELETE')
-
-<button class="btn btn-danger btn-sm">
-Hapus
-</button>
-
-</form>
-
-</td>
-
-</tr>
 
 @endforeach
-
-</tbody>
-
-</table>
 
 </div>
 
